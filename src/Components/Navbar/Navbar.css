@@ -1,161 +1,393 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap");
 
-.flexy{
-    display: flex;
+.nb,
+.nb *,
+.nb *::before,
+.nb *::after {
+  box-sizing: border-box;
 }
 
-.flexyc{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+.nb {
+  --ink: #12100f;
+  --cream: #f6eddb;
+  --paper: #fbf6ea;
+  --gold: #c9a24b;
+  --gold-deep: #a9822f;
+  --line: rgba(18, 16, 15, 0.14);
 
-.flexyccgap{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    column-gap: 0.7rem;
-}
-
-nav{
-  width: 100%;
-  background-color: rgb(233, 232, 232);
-  flex-direction: column;
-  font-size: 1.2rem;
   position: sticky;
-  top:0;
-  left: 0;
-  z-index: 3000;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
-.companyName-personal{
-    width: 100%;
-    /* background-color: red; */
-    justify-items: center;
-    height: 6rem;
-    padding-top: 4px;
+.nb a {
+  color: inherit;
+  text-decoration: none;
 }
-
-.companyName-personal__companyName{
-  display: flex;  
-  width: 70%;
-  justify-content: center; 
-  align-items: center;
-  position: relative;
-
-}
-
-.companyName-personal__companyName h1{
-   font-family: "Dancing Script", cursive;
-   font-weight: 600; 
-   position: absolute;
-   top: 10px;
-   right: 30%;
-   font-optical-sizing: auto;
-   font-size: 3.5rem;
-   
-}
-
-
-
-.companyName-personal__personal{
-    justify-content: space-around;
-    /* background-color: blue; */
-    width:fit-content;
-    align-items: center;
-    column-gap: 1.5rem;
-}
-.categories{
-    width: 100%;
-    background-color:black;
-    color: white;
-    justify-content: space-between;
-    height: 3rem;
-    align-items: center;
-    padding: 1rem;
-}
-
-
-.hamburger {
-  display: none;
-  position: absolute;
-  right: 1rem;
-  top: 1.5rem;
+.nb button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
   cursor: pointer;
-  z-index: 2000;
 }
 
+/* ---------- BAR ---------- */
+.nb-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  height: 84px;
+  padding: 0 clamp(16px, 4vw, 56px);
+  background: rgba(246, 237, 219, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+}
+/* Thin gold line under the bar */
+.nb-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.nb.is-scrolled .nb-bar {
+  height: 68px;
+  box-shadow: 0 14px 30px -22px rgba(18, 16, 15, 0.5);
+}
 
-.mobile-menu-sidebar {
+.nb-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ---------- CATEGORIES ---------- */
+.nb-cats {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3vw, 44px);
+}
+.nb-cat {
+  position: relative;
+  padding: 6px 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.nb-cat::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--gold-deep);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nb-cat:hover::after {
+  transform: scaleX(1);
+}
+
+/* ---------- BRAND ---------- */
+.nb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 16px);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.25rem, 2.6vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.nb-brand:hover {
+  color: var(--gold-deep);
+}
+.nb-logo {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(201, 162, 75, 0.16);
+  transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.5s;
+}
+.nb-brand:hover .nb-logo {
+  transform: rotate(-6deg) scale(1.05);
+}
+.nb.is-scrolled .nb-logo {
+  width: 42px;
+  height: 42px;
+}
+
+/* ---------- ACTIONS ---------- */
+.nb-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, 1.6vw, 24px);
+}
+.nb-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+.nb-action svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+.nb-action:hover {
+  color: var(--gold-deep);
+}
+
+.nb-icon {
+  position: relative;
+  display: inline-flex;
+}
+.nb-badge {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 999px;
+  animation: nb-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.nb-badge-inline {
+  position: static;
+  margin-left: 4px;
+}
+
+/* ---------- BURGER (phones) ---------- */
+.nb-burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  place-items: center;
+  font-size: 1.6rem;
+  transition: color 0.3s;
+}
+.nb-burger:hover {
+  color: var(--gold-deep);
+}
+
+/* ---------- OVERLAY ---------- */
+.nb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 8, 7, 0.55);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.nb-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- DRAWER ---------- */
+.nb-drawer {
   position: fixed;
   top: 0;
   left: 0;
-  height: 100vh;
-  width: 0;
-  background-color: rgb(224, 36, 36);
-  opacity: 0.7;
-  overflow-x: hidden;
-  transition: width 0.3s ease;
+  z-index: 70;
+  width: min(86vw, 380px);
+  height: 100%;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-top: 6rem; /* below navbar area */
-  z-index: 1500;
-  color: white;
-  font-weight: bold;
+  padding: 24px 28px 32px;
+  overflow-y: auto;
+  color: var(--cream);
+  background:
+    radial-gradient(500px 300px at 100% 0%, rgba(201, 162, 75, 0.2), transparent 60%),
+    #0e0c0b;
+  border-right: 1px solid rgba(201, 162, 75, 0.35);
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.5s;
+}
+.nb-drawer.is-open {
+  transform: none;
+  visibility: visible;
 }
 
-.mobile-menu-sidebar.open {
-  width: 30%; /* 30% of the screen */
+.nb-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(201, 162, 75, 0.28);
+}
+.nb-drawer-top p {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  color: var(--gold);
+}
+.nb-close {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  transition: color 0.3s, transform 0.3s;
+}
+.nb-close:hover {
+  color: var(--gold);
+  transform: rotate(90deg);
 }
 
-.mobile-menu__item {
-  padding: 1rem;
-  border-bottom: 1px solid #ccc;
-  font-size: 1.1rem;
-  text-align: left;
-  padding-left: 1.5rem;
+.nb-drawer-links {
+  display: grid;
+  gap: 4px;
+  margin-top: 30px;
+}
+.nb-drawer-main {
+  display: block;
+  padding: 10px 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: color 0.3s, padding-left 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nb-drawer-main:hover {
+  color: var(--gold);
+  padding-left: 12px;
 }
 
-.mobile-menu__item:last-child {
-  border-bottom: none;
+.nb-drawer-sub {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 28px;
+  border-top: 1px solid rgba(201, 162, 75, 0.28);
 }
-.lolalogo{
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 100%;
-  padding: 0.5rem;
+.nb-drawer-sub a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(246, 237, 219, 0.8);
+  transition: color 0.3s;
 }
-.navpad{
-  padding:0.5rem;
+.nb-drawer-sub a:hover {
+  color: var(--gold);
+}
+.nb-drawer-sub svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+  color: var(--gold);
 }
 
-@media screen and (max-width: 600px) {
-  .hamburger {
-    display: block;
-  }
+/* ---------- FOCUS ---------- */
+.nb a:focus-visible,
+.nb button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
 
-  .companyName-personal__personal {
+@keyframes nb-pop {
+  0% { transform: scale(0.4); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1100px) {
+  /* Icons only, labels hidden */
+  .nb-action span:not(.nb-icon) {
     display: none;
   }
+}
 
-  .categories {
+@media (max-width: 899px) {
+  .nb-bar {
+    height: 68px;
+  }
+  .nb.is-scrolled .nb-bar {
+    height: 60px;
+  }
+  .nb-cats {
     display: none;
   }
+  .nb-burger {
+    display: grid;
+  }
+  .nb-hide-sm {
+    display: none;
+  }
+  .nb-brand {
+    letter-spacing: 0.22em;
+  }
+  .nb-logo,
+  .nb.is-scrolled .nb-logo {
+    width: 38px;
+    height: 38px;
+  }
+}
 
-  .companyName-personal__companyName {
-    width: 100%;
-    justify-content: center;
+@media (max-width: 400px) {
+  .nb-brand {
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    gap: 8px;
   }
+  .nb-logo,
+  .nb.is-scrolled .nb-logo {
+    width: 32px;
+    height: 32px;
+  }
+}
 
-  .companyName-personal__companyName h1 {
-    font-size: 2rem;
-  }
-  .figcon{
-    position: relative;
-    padding: 1rem;
-  }
-  .lolalogo{
-     width: 60px;
-     height: 50px;
+@media (prefers-reduced-motion: reduce) {
+  .nb *,
+  .nb *::before,
+  .nb *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

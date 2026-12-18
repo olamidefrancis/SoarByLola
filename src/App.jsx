@@ -13,6 +13,7 @@ import Login from './Components/Login/Login'
 import About from './Components/About/About'
 import History from './Components/History/History'
 import { Toaster } from "react-hot-toast";
+import Register from './Components/Register/Register'
 
 const router = createBrowserRouter([
   {
@@ -89,8 +90,18 @@ const router = createBrowserRouter([
                  <History/> 
            </div>,
   errorElement: <div>404 Page not found</div>
+ },
+
+  {
+  path:'/Register',
+  element: <div>
+               
+                 <Register/> 
+           </div>,
+  errorElement: <div>404 Page not found</div>
  }
 
+ 
 
 
  

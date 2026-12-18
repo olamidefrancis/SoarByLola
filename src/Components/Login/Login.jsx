@@ -1,110 +1,212 @@
 import "./Login.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../../Config/firebase";
+
+function Field({ id, label, children }) {
+  return (
+    <div className="lg-field">
+      {children}
+      <label htmlFor={id}>{label}</label>
+      <span className="lg-field-line" />
+    </div>
+  );
+}
 
 function Login() {
   const navigate = useNavigate();
 
-  //  MOCK STORED CREDENTIALS (for now)
-  const storedEmail = "olamidefrancis97@gmail.com";
-  const storedPassword = "Francis97$";
-
-  //  USER INPUT STATE
   const [enteredEmail, setEnteredEmail] = useState("");
   const [enteredPassword, setEnteredPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  //  LOGIN CHECK
-  const handleSignIn = () => {
-    if (
-      enteredEmail === storedEmail &&
-      enteredPassword === storedPassword
-    ) {
+  // EMAIL AND PASSWORD LOGIN
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!enteredEmail.trim() || !enteredPassword) {
+      setError("Please enter your email and password.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await signInWithEmailAndPassword(
+        auth,
+        enteredEmail.trim(),
+        enteredPassword
+      );
+
       navigate("/Checkout");
-    } else {
-      alert("Invalid email or password");
+    } catch (err) {
+      console.error("Login error:", err);
+
+      if (
+        err.code === "auth/invalid-credential" ||
+        err.code === "auth/wrong-password" ||
+        err.code === "auth/user-not-found"
+      ) {
+        setError("Invalid email or password.");
+      } else if (err.code === "auth/invalid-email") {
+        setError("Please enter a valid email address.");
+      } else if (err.code === "auth/too-many-requests") {
+        setError("Too many attempts. Please wait a moment and try again.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // GOOGLE LOGIN
+  const handleGoogleLogin = async () => {
+    setError("");
+
+    try {
+      setLoading(true);
+      await signInWithPopup(auth, googleProvider);
+      navigate("/Checkout");
+    } catch (err) {
+      console.error("Google login error:", err);
+
+      if (err.code === "auth/popup-closed-by-user") {
+        setError("Google sign-in was cancelled.");
+      } else if (err.code === "auth/popup-blocked") {
+        setError("Please allow popups for Google sign-in.");
+      } else {
+        setError("Unable to sign in with Google. Please try again.");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#f2e6c8] flex items-center justify-center px-4">
-      <div className="w-full flex flex-col md:flex-row md:justify-center justify-between md:gap-y-0 gap-y-16 gap-x-2 md:gap-x-2">
+    <main className="lg">
+      <div className="lg-card">
+        {/* BRAND PANEL */}
+        <aside className="lg-brand">
+          <span className="lg-orb lg-orb-1" />
+          <span className="lg-orb lg-orb-2" />
+          <span className="lg-frame" />
 
-        {/* LEFT – LOGIN */}
-        <div className="flex align-center flex-col justify-center md:w-[40vw] gap-y-4 p-6 padright">
+          <div className="lg-brand-inner">
+            <p className="lg-logo">SOAR_BY_LOLA</p>
 
-          <h1 className="text-3xl md:text-4xl tracking-widest text-[#141414] mb-10 flex justify-center md:justify-start">
-            WELCOME BACK!
-          </h1>
+            <div className="lg-brand-copy">
+              <p className="lg-kicker">Good to see you</p>
+              <h1 className="lg-headline">
+                Welcome
+                
+              </h1>
+              <p className="lg-lead">
+                Pick up where you left off. Your wishlist and bag are waiting.
+              </p>
+            </div>
 
-          {/* EMAIL */}
-          <div className="mb-6 flex flex-col gap-y-2">
-            <label className="block text-xl text-[#141414] mb-2">
-              Email Address:*
-            </label>
-            <input
-              type="email"
-              value={enteredEmail}
-              onChange={(e) => setEnteredEmail(e.target.value)}
-              className="w-full border border-[#141414]/20 px-4 py-3 rounded-md bg-white focus:outline-none focus:border-[#141414] h-[34px] text-xl padword"
-            />
-          </div>
-
-          {/* PASSWORD */}
-          <div className="mb-4 flex flex-col gap-y-2">
-            <label className="block text-xl text-[#141414] mb-2">
-              Password:*
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={enteredPassword}
-                onChange={(e) => setEnteredPassword(e.target.value)}
-                className="w-full border border-[#141414]/20 px-4 py-3 rounded-md bg-white focus:outline-none focus:border-[#141414] h-[34px] text-xl padword"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs tracking-widest text-[#141414]/70"
-              >
-                {showPassword ? "HIDE" : "SHOW"}
-              </button>
+            <div className="lg-new">
+              <p>New to SOAR_BY_LOLA?</p>
+              <Link to="/Register" className="lg-new-link">
+                <span>Create an account</span>
+                <i aria-hidden="true">→</i>
+              </Link>
             </div>
           </div>
+        </aside>
 
-          {/* FORGOT PASSWORD */}
-          <Link
-            to="/forgot-password"
-            className="text-xl underline text-[#141414] mb-8 md:w-fit w-full flex items-center justify-center"
-          >
-            Forgot Your Password?
-          </Link>
+        {/* FORM PANEL */}
+        <section className="lg-form-wrap">
+          <div className="lg-form-inner">
+            <header className="lg-head">
+              <p className="lg-eyebrow">Member sign in</p>
+              <h2>Sign in</h2>
+              <p className="lg-sub">Enter your details to continue.</p>
+            </header>
 
-          {/* SIGN IN BUTTON */}
-          <button
-            onClick={handleSignIn}
-            className="border border-[#141414] px-10 py-3 uppercase tracking-widest text-[#141414] hover:bg-[#141414] hover:text-[#f2e6c8] transition md:w-fit w-full flex items-center justify-center h-[24px] pad"
-          >
-            Sign In →
-          </button>
-        </div>
+            <form onSubmit={handleSignIn} noValidate>
+              <Field id="email" label="Email address">
+                <input
+                  id="email"
+                  type="email"
+                  value={enteredEmail}
+                  onChange={(e) => setEnteredEmail(e.target.value)}
+                  placeholder=" "
+                  autoComplete="email"
+                />
+              </Field>
 
-        {/* RIGHT – CREATE ACCOUNT */}
-        <div className="flex flex-col justify-center items-center border-t md:border-t-0 md:border-l border-[#141414]/20 pt-12 md:pt-0 gap-y-3 padleft">
+              <Field id="password" label="Password">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={enteredPassword}
+                  onChange={(e) => setEnteredPassword(e.target.value)}
+                  placeholder=" "
+                  autoComplete="current-password"
+                  className="has-toggle"
+                />
+                <button
+                  type="button"
+                  className="lg-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </Field>
 
-          <h2 className="text-2xl md:text-3xl tracking-widest text-[#141414] mb-10">
-            DON'T HAVE AN ACCOUNT?
-          </h2>
+              <div className="lg-forgot">
+                <Link to="/forgot-password">Forgot your password?</Link>
+              </div>
 
-          <Link
-            to="/register"
-            className="border border-[#141414] px-14 py-6 uppercase tracking-widest text-[#141414] hover:bg-[#141414] hover:text-[#f2e6c8] transition pad"
-          >
-            Create an Account →
-          </Link>
-        </div>
+              {error && (
+                <p className="lg-error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button type="submit" disabled={loading} className="lg-submit">
+                <span>{loading ? "Please wait..." : "Sign in"}</span>
+              </button>
+            </form>
+
+            <div className="lg-divider">
+              <span>or</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={loading}
+              className="lg-google"
+            >
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z" />
+                <path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.1 39.6 16 44 24 44Z" />
+                <path fill="#4CAF50" d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z" />
+                <path fill="#1976D2" d="M24 12.4c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.4 29.5 4 24 4 16 4 9.1 8.4 5.8 15.1l6.8 5.2c1.6-4.8 6.1-7.9 11.4-7.9Z" />
+              </svg>
+              Continue with Google
+            </button>
+
+            <p className="lg-secure">Secure sign-in with your Google account</p>
+
+            {/* Shown on small screens, where the brand panel is compact */}
+            <p className="lg-register">
+              Don&apos;t have an account? <Link to="/Register">Create one</Link>
+            </p>
+
+            <p className="lg-copy">SOAR_BY_LOLA © 2026</p>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 

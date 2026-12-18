@@ -1,14 +1,25 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { StoreContext } from "../../context/StoreContext";
 import "./Wishlist.css";
 import { Link } from "react-router";
 import toast from "react-hot-toast";
+import { FiHeart, FiX } from "react-icons/fi";
 
 const sizes = ["XS", "S", "M", "L", "XL"];
 
+const pad = (n) => String(n).padStart(2, "0");
+
 function Wishlist() {
-  const { likes, setLikes, selectedSizes, setSelectedSizes, measurements, setMeasurements, orders, setOrders } =
-    useContext(StoreContext);
+  const {
+    likes,
+    setLikes,
+    selectedSizes,
+    setSelectedSizes,
+    measurements,
+    setMeasurements,
+    orders,
+    setOrders,
+  } = useContext(StoreContext);
 
   const handleSize = (itemIndex, size) => {
     setSelectedSizes((prev) => ({
@@ -17,9 +28,7 @@ function Wishlist() {
     }));
 
     setLikes((prevLikes) =>
-      prevLikes.map((item, i) =>
-        i === itemIndex ? { ...item, size } : item
-      )
+      prevLikes.map((item, i) => (i === itemIndex ? { ...item, size } : item))
     );
   };
 
@@ -61,6 +70,21 @@ function Wishlist() {
     }));
   };
 
+  /* Lets the shopper pick a different size after one has been set */
+  const clearSize = (itemIndex) => {
+    setLikes((prevLikes) =>
+      prevLikes.map((item, i) =>
+        i === itemIndex ? { ...item, size: undefined } : item
+      )
+    );
+
+    setSelectedSizes((prev) => {
+      const next = { ...prev };
+      delete next[itemIndex];
+      return next;
+    });
+  };
+
   const removeFromWish = (index) => {
     setLikes((prevLikes) => prevLikes.filter((_, i) => i !== index));
   };
@@ -75,9 +99,7 @@ function Wishlist() {
       return;
     }
 
-    const alreadyInBag = isInBag(item.Title);
-
-    if (alreadyInBag) {
+    if (isInBag(item.Title)) {
       toast.error("Item already in Bag");
       return;
     }
@@ -94,125 +116,140 @@ function Wishlist() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f2e6c8] flex justify-center py-12 px-4">
-      <div className="w-full max-w-[900px] bg-[#f2e6c8] rounded-3xl shadow-2xl p-6 md:p-10 gap-y-2">
-
-        <div className="mb-8 text-center">
-          <h1
-            className="text-3xl md:text-4xl tracking-wide text-[#141414]"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Your Wishlist
+    <main className="wl">
+      <div className="wl-wrap">
+        {/* HEADER */}
+        <header className="wl-hero">
+          <p className="wl-eyebrow">SOAR_BY_LOLA</p>
+          <h1>
+            Your <em>wishlist.</em>
           </h1>
-          <p className="text-sm text-[#141414]/70 mt-1">
+          <p className="wl-sub">
             Curated pieces, saved just for you.
+            {likes.length > 0 && (
+              <span className="wl-count">
+                {pad(likes.length)} {likes.length === 1 ? "piece" : "pieces"}
+              </span>
+            )}
           </p>
-        </div>
+        </header>
 
-        <ul className="space-y-6">
+        {/* EMPTY STATE */}
+        {likes.length === 0 && (
+          <div className="wl-empty">
+            <span className="wl-empty-icon">
+              <FiHeart />
+            </span>
+            <h2>Nothing saved yet</h2>
+            <p>Tap the heart on any piece and it will wait for you here.</p>
+            <Link to="/Men" className="wl-btn wl-btn-primary">
+              <span>Discover the collection</span>
+            </Link>
+          </div>
+        )}
+
+        {/* ITEMS */}
+        <ul className="wl-list">
           {likes.map((item, i) => {
             const alreadyInBag = isInBag(item.Title);
+            const hasSize = Boolean(item.size);
 
             return (
-              <li
-                key={i}
-                className="flex flex-col md:flex-row gap-6 p-5 rounded-2xl bg-white shadow-md border border-[#141414]/10 "
-              >
-                <div className="w-[140px] mx-auto md:mx-0">
-                  <img
-                    src={item.Picture[0]}
-                    alt={item.Title}
-                    className="w-full h-auto rounded-lg object-cover shadow-sm"
-                  />
+              <li key={i} className="wl-card" style={{ "--i": i }}>
+                <div className="wl-media">
+                  <img src={item.Picture[0]} alt={item.Title} loading="lazy" />
                 </div>
 
-                <div className="flex-1 flex flex-col justify-between padwish">
-                  <div className="flex justify-between items-start padwishlistright">
-                    <h2
-                      className="text-xl tracking-wide text-[#141414] uppercase"
-                      style={{ fontFamily: "'Playfair Display', serif" }}
-                    >
-                      {item.Title}
-                    </h2>
+                <div className="wl-main">
+                  <div className="wl-head">
+                    <div>
+                      <h2 className="wl-title">{item.Title}</h2>
+                      <p className="wl-price">£{item.Price}</p>
+                    </div>
 
                     <button
+                      type="button"
                       onClick={() => removeFromWish(i)}
-                      className="text-xl text-[#d62828] hover:scale-110 transition"
+                      className="wl-remove"
+                      aria-label={`Remove ${item.Title} from wishlist`}
                     >
-                      ✕
+                      <FiX />
                     </button>
                   </div>
 
-                  <div className="mt-4">
-                    {item.size ? (
-                      <p className="text-lg font-bold text-[#141414]">
-                        Size: <span className="font-semibold">{item.size}</span>
-                      </p>
+                  <div className="wl-body">
+                    {hasSize ? (
+                      <div className="wl-chosen">
+                        <p>
+                          <span className="wl-label">Size</span>
+                          <strong>{item.size}</strong>
+                        </p>
+                        <button
+                          type="button"
+                          className="wl-text-btn"
+                          onClick={() => clearSize(i)}
+                        >
+                          Change
+                        </button>
+                      </div>
                     ) : (
-                      <div className="space-y-2 flex flex-col gap-y-2">
-                        <div className="flex gap-3 flex-wrap">
-                          {sizes.map((size, idx) => (
+                      <div className="wl-pick">
+                        <span className="wl-label">Select size</span>
+
+                        <div className="wl-sizes">
+                          {sizes.map((size) => (
                             <button
-                              key={idx}
+                              key={size}
+                              type="button"
                               onClick={() => handleSize(i, size)}
-                              className={`w-9 h-9 rounded-full border text-sm transition-all
-                                ${selectedSizes[i] === size
-                                  ? "bg-[#141414] text-[#f2e6c8]"
-                                  : "border-[#141414] text-[#141414] hover:bg-[#141414] hover:text-[#f2e6c8]"
-                                }`}
+                              className={selectedSizes[i] === size ? "is-active" : ""}
+                              aria-pressed={selectedSizes[i] === size}
                             >
                               {size}
                             </button>
                           ))}
                         </div>
 
+                        <label className="wl-label wl-label-gap" htmlFor={`wl-measure-${i}`}>
+                          Or custom measurements
+                        </label>
                         <textarea
+                          id={`wl-measure-${i}`}
                           rows={2}
                           value={measurements[i] || ""}
                           onChange={(e) => handleMeasurement(i, e.target.value)}
-                          className="w-full border border-[#141414]/30 rounded-lg p-2 text-sm focus:outline-none focus:border-[#141414] padwish"
-                          placeholder="Custom measurements..."
+                          className="wl-input"
+                          placeholder="e.g. chest 40in, waist 32in"
                         />
 
                         <button
+                          type="button"
                           onClick={() => addSpecifiedmeasurement(i)}
-                          className="text-lg bg-[#141414] text-[#f2e6c8] px-3 py-1 rounded-full hover:opacity-90 padwish"
+                          className="wl-text-btn"
                         >
-                          Apply Measurement
+                          Apply measurement
                         </button>
                       </div>
                     )}
-                  </div>
 
-                  <div className="flex gap-y-2 padwish justify-between items-center mt-6">
-                    <p className="text-lg font-semibold text-[#141414]">
-                      £ {item.Price}
-                    </p>
-
-                    {/* ✅ FIXED HERE */}
-                    <Link
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (!alreadyInBag) handleAddToBag(item, i);
-                      }}
-                      className={`px-5 py-2 rounded-full text-sm tracking-wide transition padwish
-                        ${alreadyInBag
-                          ? "bg-gray-400 cursor-not-allowed text-white"
-                          : "bg-[#d62828] text-[#f2e6c8] hover:scale-[1.02] cursor-pointer"
-                        }`}
+                    <button
+                      type="button"
+                      onClick={() => handleAddToBag(item, i)}
+                      disabled={alreadyInBag}
+                      className={`  wl-btn wl-btn-primary wl-bag ${
+                        alreadyInBag ? "is-in-bag" : ""
+                      }`}
                     >
-                      {alreadyInBag ? "Already in Bag" : "Add to Bag"}
-                    </Link>
+                      <span className="text-white">{alreadyInBag ? "Already in bag" : "Add to bag"}</span>
+                    </button>
                   </div>
-
                 </div>
               </li>
             );
           })}
         </ul>
-
       </div>
-    </div>
+    </main>
   );
 }
 

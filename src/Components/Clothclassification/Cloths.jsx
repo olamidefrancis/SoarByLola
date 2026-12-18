@@ -1,97 +1,102 @@
-import React, { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router";
-import './Cloths.css'
-import one from '../../assets/Images/md1.jpeg'
-import two from '../../assets/Images/md2.jpeg'
+import "./Cloths.css";
+import one from "../../assets/Images/md1.jpeg";
+import two from "../../assets/Images/md2.jpeg";
+
+/* Change the "to" paths here if your routes are named differently */
+const categories = [
+  { number: "01", label: "Women", to: "/men" },
+  { number: "02", label: "Men", to: "/men" },
+];
 
 function Cloths() {
-  const sectionRef = useRef(null)
-  const [show, setShow] = useState(false)
+  const sectionRef = useRef(null);
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (!("IntersectionObserver" in window)) {
+      setShow(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShow(true)
+          setShow(true);
+          observer.disconnect();
         }
       },
-      { threshold: 0.3 }
-    )
+      { threshold: 0.2 }
+    );
 
-    if (sectionRef.current) observer.observe(sectionRef.current)
-
-    return () => {
-      if (sectionRef.current) observer.unobserve(sectionRef.current)
-    }
-  }, [])
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section 
+    <section
       ref={sectionRef}
-      className="w-full  py-24 px-6 md:px-20 overflow-hidden clothpad"
+      className={`cl ${show ? "is-in" : ""}`}
+      aria-labelledby="cl-heading"
     >
+      <span className="cl-watermark" aria-hidden="true">
+        SOAR
+      </span>
 
-      <div className={`flex flex-col md:flex-row items-center gap-16 transition-all duration-1000 ease-out
-        ${show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"}`}>
-
+      <div className="cl-inner">
         {/* TEXT SIDE */}
-        <div className="flex-1 max-w-xl gap-2">
-          <p className="text-lg tracking-[5px] text-[#d62828] mb-4 uppercase">
-            New Release
+        <div className="cl-text">
+          <p className="cl-eyebrow cl-r" style={{ "--d": "0s" }}>
+            New release
           </p>
 
-          <h2 className="text-4xl md:text-5xl font-semibold tracking-wide text-[#141414] leading-tight">
-            Crafted For Presence
+          <h2 id="cl-heading" className="cl-title cl-r" style={{ "--d": "0.1s" }}>
+            Crafted for <em>presence.</em>
           </h2>
 
-          <p className="mt-6 text-gray-500 text-lg leading-relaxed">
-            These pieces are built with structure, intention and luxury.  
+          <p className="cl-copy cl-r" style={{ "--d": "0.2s" }}>
+            These pieces are built with structure, intention and luxury.
             Fashion that speaks without trying too hard.
           </p>
 
-          <div className=" text-xl tracking-widest hover:text-white transition-all duration-300 flex gap-3 justify-start clothpadt">
-            <Link
-          to="/men"
-          className="text-xl tracking-[2px] font-medium text-[#141414] hover:text-[#d62828] transition"
-        >
-          WOMEN
-        </Link>
-        <Link
-          to="/men"
-          className="text-xl tracking-[2px] font-medium text-[#141414] hover:text-[#d62828] transition "
-        >
-          MEN
-        </Link>
-          </div>
+          <ul className="cl-links cl-r" style={{ "--d": "0.32s" }}>
+            {categories.map((cat) => (
+              <li key={cat.label}>
+                <Link to={cat.to} className="cl-link">
+                  <span className="cl-link-num">{cat.number}</span>
+                  <span className="cl-link-label">{cat.label}</span>
+                  <span className="cl-link-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* IMAGE SIDE */}
-        <div className="flex-1 relative flex justify-center items-center">
+        <div className="cl-images">
+          <figure className="cl-fig cl-fig-a cl-r" style={{ "--d": "0.2s" }}>
+            <div className="cl-media">
+              <img src={one} alt="Look 01 from the new release" loading="lazy" />
+            </div>
+            <figcaption>Look 01</figcaption>
+          </figure>
 
-          {/* Main Image Reveal */}
-          <div className={`transition-all duration-[1400ms] ease-out delay-200   flex flex-col md:flex-row gap-2 
-            ${show ? "opacity-100 translate-x-0" : "opacity-0 translate-x-20"}`}>
-            <img 
-              src={one} 
-              alt="Main Look" 
-              className="w-[320px] max-w-[400px] h-[400px] object-contain shadow-2xl"
-            />
-
-
-            <img 
-              src={two} 
-              alt="Main Look" 
-              className="w-[320px] max-w-[400px] h-[400px] object-contain shadow-2xl"
-            />
-          </div>
-
-         
-
+          <figure className="cl-fig cl-fig-b cl-r" style={{ "--d": "0.4s" }}>
+            <div className="cl-media">
+              <img src={two} alt="Look 02 from the new release" loading="lazy" />
+            </div>
+            <figcaption>Look 02</figcaption>
+          </figure>
         </div>
-
       </div>
     </section>
-  )
+  );
 }
 
-export default Cloths
+export default Cloths;

@@ -1,43 +1,434 @@
-@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap");
 
-.padwish{
-    padding:0.5rem;
+.wl,
+.wl *,
+.wl *::before,
+.wl *::after {
+  box-sizing: border-box;
 }
 
-.addtobag{
-    align-self: flex-end;
+.wl {
+  --ink: #12100f;
+  --cream: #f6eddb;
+  --paper: #fbf6ea;
+  --sand: #ece1c9;
+  --gold: #c9a24b;
+  --gold-deep: #a9822f;
+  --muted: #7a6f63;
+  --line: rgba(18, 16, 15, 0.16);
+
+  min-height: 100vh;
+  padding: clamp(40px, 7vw, 96px) clamp(16px, 4vw, 56px) 120px;
+  background:
+    radial-gradient(900px 500px at 0% 0%, rgba(201, 162, 75, 0.16), transparent 60%),
+    radial-gradient(800px 500px at 100% 60%, rgba(181, 89, 74, 0.08), transparent 60%),
+    var(--cream);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
+.wl-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
 
-.arrowx {
-  width: 0;
-  height: 0;
-  margin: auto;
+.wl button {
+  font: inherit;
+  color: inherit;
   cursor: pointer;
 }
-.arrowx.upx {
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-bottom: 7px solid black;
-   
+.wl h1,
+.wl h2,
+.wl p,
+.wl ul {
+  margin: 0;
 }
 
-/* ▼ Thick Down Arrow */
-.arrowx.downx {
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-top: 7px solid black;
+/* ---------- HERO ---------- */
+.wl-hero {
+  margin-bottom: clamp(36px, 6vw, 64px);
+  padding-bottom: clamp(24px, 4vw, 36px);
+  border-bottom: 1px solid var(--line);
+  animation: wl-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.wl-eyebrow {
+  margin-bottom: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  color: var(--gold-deep);
+}
+.wl-hero h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(3rem, 8vw, 5.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.wl-hero h1 em {
+  font-style: italic;
+  font-weight: 500;
+  background: linear-gradient(100deg, var(--gold-deep), var(--gold) 55%, #e3c675);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wl-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 22px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.wl-count {
+  padding: 6px 14px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  border: 1px solid rgba(201, 162, 75, 0.55);
+}
+
+/* ---------- EMPTY STATE ---------- */
+.wl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(48px, 8vw, 96px) 24px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid rgba(201, 162, 75, 0.35);
+  animation: wl-rise 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.wl-empty-icon {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 26px;
+  font-size: 1.8rem;
+  color: var(--gold-deep);
+  border: 1px solid rgba(201, 162, 75, 0.55);
+  border-radius: 50%;
+}
+.wl-empty h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 600;
+}
+.wl-empty p {
+  max-width: 360px;
+  margin: 14px 0 34px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- LIST ---------- */
+.wl-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: clamp(18px, 3vw, 28px);
+}
+
+.wl-card {
+  display: grid;
+  grid-template-columns: clamp(130px, 20vw, 190px) minmax(0, 1fr);
+  gap: clamp(20px, 3.4vw, 40px);
+  padding: clamp(16px, 2.4vw, 28px);
+  background: var(--paper);
+  border: 1px solid rgba(201, 162, 75, 0.32);
+  box-shadow: 0 30px 60px -44px rgba(18, 16, 15, 0.5);
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s;
+  animation: wl-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.09s + 0.1s);
+}
+.wl-card:hover {
+  border-color: rgba(201, 162, 75, 0.75);
+  box-shadow: 0 40px 70px -40px rgba(18, 16, 15, 0.55);
+  transform: translateY(-2px);
+}
+
+.wl-media {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--sand);
+}
+.wl-media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wl-card:hover .wl-media img {
+  transform: scale(1.06);
+}
+
+.wl-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  min-width: 0;
+}
+
+.wl-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.wl-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.wl-price {
+  margin-top: 10px;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--gold-deep);
+}
+
+.wl-remove {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: color 0.3s, background 0.3s, border-color 0.3s, transform 0.3s;
+}
+.wl-remove:hover {
+  color: var(--cream);
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: rotate(90deg);
+}
+
+/* ---------- BODY: SIZE + ACTIONS ---------- */
+.wl-body {
+  display: grid;
+  gap: 22px;
+}
+.wl-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.wl-label-gap {
+  margin-top: 22px;
+  margin-bottom: 4px;
+}
+
+.wl-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wl-sizes button {
+  min-width: 46px;
+  height: 46px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s;
+}
+.wl-sizes button:hover {
+  border-color: var(--ink);
+}
+.wl-sizes button.is-active {
+  color: var(--cream);
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.wl-input {
+  width: 100%;
+  padding: 10px 2px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  resize: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.wl-input::placeholder {
+  color: rgba(122, 111, 99, 0.75);
+}
+.wl-input:focus {
+  border-color: var(--gold-deep);
+  box-shadow: 0 1px 0 0 var(--gold-deep);
+}
+
+.wl-text-btn {
+  margin-top: 14px;
+  padding: 0 0 3px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1px no-repeat;
+  border: 0;
+  transition: color 0.3s, background-size 0.3s;
+}
+.wl-text-btn:hover {
+  color: var(--gold-deep);
+  background-size: 100% 2px;
+}
+
+.wl-chosen {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.wl-chosen p {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.wl-chosen .wl-label {
+  margin: 0;
+}
+.wl-chosen strong {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+.wl-chosen .wl-text-btn {
+  margin-top: 0;
+}
+
+/* ---------- BUTTONS ---------- */
+.wl-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 clamp(26px, 4vw, 40px);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 0;
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.35s;
  
 }
-
-.lato-thin {
-  font-family: "Lato", sans-serif;
-  font-weight: 400;
-  font-style: normal;
+.wl-btn-primary {
+  color: var(--cream);
+  background: var(--ink);
+}
+.wl-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--gold-deep), var(--gold), #e3c675);
+  color: white;
+  transform: translateX(-101%);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  
+}
+.wl-btn-primary span {
+  position: relative;
+  z-index: 1;
+  transition: color 0.3s;
+}
+.wl-btn-primary:hover:not(:disabled)::before {
+  transform: translateX(0);
+}
+.wl-btn-primary:hover:not(:disabled) span {
+  color: var(--ink);
+}
+.wl-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 32px -16px rgba(169, 130, 47, 0.75);
+}
+.wl-btn.is-in-bag {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--gold-deep);
+  cursor: default;
+}
+.wl-bag {
+  width: 100%;
 }
 
+/* ---------- FOCUS ---------- */
+.wl button:focus-visible,
+.wl a:focus-visible,
+.wl-input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
 
-.padwishlistright{
-     padding-right: 0.7rem;
+@keyframes wl-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
 
-    }
+/* ---------- RESPONSIVE ---------- */
+@media (min-width: 700px) {
+  .wl-bag {
+    width: auto;
+    justify-self: start;
+  }
+}
+
+/* Phones: small image beside the title, controls full width below */
+@media (max-width: 600px) {
+  .wl-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .wl-main {
+    display: contents;
+  }
+  .wl-head {
+    align-self: start;
+  }
+  .wl-body {
+    grid-column: 1 / -1;
+  }
+  .wl-remove {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl *,
+  .wl *::before,
+  .wl *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
