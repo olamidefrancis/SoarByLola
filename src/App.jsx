@@ -22,7 +22,7 @@ const router = createBrowserRouter([
                 <Navbar/>
                 <Hero/>
                 <Cloths/>
-                <Carousel/> 
+                {/* <Carousel/>  */}
                 <Footer/>
               
            </div>,
@@ -95,7 +95,7 @@ const router = createBrowserRouter([
   {
   path:'/Register',
   element: <div>
-               
+                <Navbar/>
                  <Register/> 
            </div>,
   errorElement: <div>404 Page not found</div>
