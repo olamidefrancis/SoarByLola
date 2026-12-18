@@ -1,7 +1,12 @@
 import "./Login.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+} from "firebase/auth";
 import { auth, googleProvider } from "../../Config/firebase";
 
 function Field({ id, label, children }) {
@@ -22,6 +27,18 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // GOOGLE REDIRECT RESULT (phones return here after signing in with Google)
+  useEffect(() => {
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) navigate("/Checkout");
+      })
+      .catch((err) => {
+        console.error("Redirect error:", err);
+        setError(`Unable to sign in with Google (${err.code}).`);
+      });
+  }, [navigate]);
 
   // EMAIL AND PASSWORD LOGIN
   const handleSignIn = async (e) => {
@@ -64,23 +81,36 @@ function Login() {
     }
   };
 
-  // GOOGLE LOGIN
+  // GOOGLE LOGIN (redirect on phones, popup on desktop)
   const handleGoogleLogin = async () => {
     setError("");
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     try {
       setLoading(true);
+
+      if (isMobile) {
+        await signInWithRedirect(auth, googleProvider);
+        return; // the page leaves for Google here
+      }
+
       await signInWithPopup(auth, googleProvider);
       navigate("/Checkout");
     } catch (err) {
       console.error("Google login error:", err);
 
+      if (
+        err.code === "auth/popup-blocked" ||
+        err.code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
       if (err.code === "auth/popup-closed-by-user") {
         setError("Google sign-in was cancelled.");
-      } else if (err.code === "auth/popup-blocked") {
-        setError("Please allow popups for Google sign-in.");
       } else {
-        setError("Unable to sign in with Google. Please try again.");
+        setError(`Unable to sign in with Google (${err.code}).`);
       }
     } finally {
       setLoading(false);
