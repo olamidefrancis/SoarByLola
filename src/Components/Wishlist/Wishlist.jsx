@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { StoreContext } from "../../context/StoreContext";
 import "./Wishlist.css";
 import { Link } from "react-router";
@@ -8,6 +8,40 @@ import { FiHeart, FiX } from "react-icons/fi";
 const sizes = ["XS", "S", "M", "L", "XL"];
 
 const pad = (n) => String(n).padStart(2, "0");
+
+/* All product photos in one strip. On phones you swipe through them;
+   on larger screens only the first photo is shown. */
+function MediaStrip({ pictures, title }) {
+  const [active, setActive] = useState(0);
+
+  const onScroll = (e) => {
+    const el = e.currentTarget;
+    if (el.clientWidth) setActive(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  return (
+    <>
+      <div className="wl-strip" onScroll={onScroll}>
+        {pictures.map((src, idx) => (
+          <img
+            key={idx}
+            src={src}
+            alt={`${title}, photo ${idx + 1}`}
+            loading={idx === 0 ? "eager" : "lazy"}
+          />
+        ))}
+      </div>
+
+      {pictures.length > 1 && (
+        <div className="wl-dots" aria-hidden="true">
+          {pictures.map((_, idx) => (
+            <span key={idx} className={idx === active ? "is-active" : ""} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 function Wishlist() {
   const {
@@ -157,7 +191,9 @@ function Wishlist() {
             return (
               <li key={i} className="wl-card" style={{ "--i": i }}>
                 <div className="wl-media">
-                  <img src={item.Picture[0]} alt={item.Title} loading="lazy" />
+                  <MediaStrip pictures={item.Picture} title={item.Title} />
+                  <span className="wl-chip">No. {pad(i + 1)}</span>
+                  <span className="wl-tag">£{item.Price}</span>
                 </div>
 
                 <div className="wl-main">
@@ -236,11 +272,13 @@ function Wishlist() {
                       type="button"
                       onClick={() => handleAddToBag(item, i)}
                       disabled={alreadyInBag}
-                      className={`  wl-btn wl-btn-primary wl-bag ${
+                      className={`wl-btn wl-btn-primary wl-bag ${
                         alreadyInBag ? "is-in-bag" : ""
                       }`}
                     >
-                      <span className="text-white">{alreadyInBag ? "Already in bag" : "Add to bag"}</span>
+                      <span className={`${alreadyInBag ? "" : "text-white"}`}>
+                        {alreadyInBag ? "Already in bag" : "Add to bag"}
+                      </span>
                     </button>
                   </div>
                 </div>

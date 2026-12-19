@@ -341,7 +341,6 @@
   border: 0;
   overflow: hidden;
   transition: transform 0.25s, box-shadow 0.35s;
- 
 }
 .wl-btn-primary {
   color: var(--cream);
@@ -352,10 +351,8 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(100deg, var(--gold-deep), var(--gold), #e3c675);
-  color: white;
   transform: translateX(-101%);
   transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  
 }
 .wl-btn-primary span {
   position: relative;
@@ -403,24 +400,179 @@
   }
 }
 
-/* Phones: small image beside the title, controls full width below */
+/* ---------- PHOTO STRIP (extras hidden unless on a phone) ---------- */
+.wl-media {
+  position: relative;
+}
+.wl-strip {
+  width: 100%;
+  height: 100%;
+}
+.wl-dots,
+.wl-chip,
+.wl-tag {
+  display: none;
+}
+
+/* Larger screens show just the first photo */
+@media (min-width: 601px) {
+  .wl-strip img:not(:first-child) {
+    display: none;
+  }
+}
+
+/* ---------- PHONES: big swipeable photo, details underneath ---------- */
 @media (max-width: 600px) {
   .wl-card {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 16px;
+    position: relative;
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
   }
+  .wl-card:hover {
+    transform: none;
+  }
+
+  /* Photo */
+  .wl-media {
+    aspect-ratio: 4 / 5;
+    background: var(--sand);
+  }
+  .wl-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .wl-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .wl-strip img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  .wl-card:hover .wl-media img {
+    transform: none;
+  }
+
+  /* Soft shade so the overlays stay readable on any photo */
+  .wl-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(14, 12, 11, 0.32) 0%,
+      transparent 26%,
+      transparent 58%,
+      rgba(14, 12, 11, 0.72) 100%
+    );
+  }
+
+  /* Overlays on the photo */
+  .wl-chip {
+    display: block;
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    padding: 7px 13px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--cream);
+    background: rgba(14, 12, 11, 0.38);
+    border: 1px solid rgba(246, 237, 219, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .wl-tag {
+    display: block;
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    z-index: 2;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--cream);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+  }
+  .wl-dots {
+    display: flex;
+    gap: 6px;
+    position: absolute;
+    right: 18px;
+    bottom: 22px;
+    z-index: 2;
+  }
+  .wl-dots span {
+    width: 16px;
+    height: 3px;
+    background: rgba(246, 237, 219, 0.5);
+    border-radius: 2px;
+    transition: width 0.3s, background 0.3s;
+  }
+  .wl-dots span.is-active {
+    width: 30px;
+    background: var(--gold);
+  }
+
+  /* Remove button floats over the top-right of the photo */
+  .wl-remove {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    width: 42px;
+    height: 42px;
+    background: rgba(251, 246, 234, 0.88);
+    border-color: transparent;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Details */
   .wl-main {
-    display: contents;
+    gap: 22px;
+    padding: 24px 20px 26px;
   }
-  .wl-head {
-    align-self: start;
+  .wl-price {
+    display: none; /* the price now sits on the photo */
+  }
+  .wl-title {
+    font-size: 1.75rem;
   }
   .wl-body {
-    grid-column: 1 / -1;
+    gap: 24px;
   }
-  .wl-remove {
-    width: 38px;
-    height: 38px;
+
+  /* Sizes share the row evenly instead of wrapping */
+  .wl-sizes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .wl-sizes button {
+    min-width: 0;
+    width: 100%;
+    height: 52px;
+    padding: 0;
+    border-radius: 14px;
+  }
+
+  .wl-bag {
+    min-height: 58px;
   }
 }
 
