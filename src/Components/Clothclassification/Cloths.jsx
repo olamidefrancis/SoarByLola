@@ -50,9 +50,7 @@ function Cloths() {
       <div className="cl-inner">
         {/* TEXT SIDE */}
         <div className="cl-text">
-          <p className="cl-eyebrow cl-r" style={{ "--d": "0s" }}>
-            New release
-          </p>
+          
 
           <h2 id="cl-heading" className="cl-title cl-r" style={{ "--d": "0.1s" }}>
             Crafted for <em>presence.</em>
